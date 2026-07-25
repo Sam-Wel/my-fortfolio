@@ -1,65 +1,26 @@
-import React, { useEffect, useState } from "react";
-import { supabase } from "../../util/supabaseClient";
+import React from "react";
+import { Link } from "react-router-dom";
+import { Helmet } from "react-helmet";
+import { useBlogPosts } from "../../hooks/useBlogPosts";
+import { BLOG_CONTENT_TYPES } from "../../util/blogContentTypes";
+import { renderBlogContent } from "../../util/renderBlogContent";
+import BlogPagination from "./BlogPagination";
 
 const BlogList = () => {
-  const [posts, setPosts] = useState([]);
-  const [filteredPosts, setFilteredPosts] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [filterContentType, setFilterContentType] = useState("");
-
-  useEffect(() => {
-    const fetchPosts = async () => {
-      const { data, error } = await supabase
-        .from("blog_posts")
-        .select("*")
-        .order("created_date", { ascending: false });
-
-      if (error) {
-        console.error("Error fetching blog posts:", error);
-      } else {
-        setPosts(data);
-        setFilteredPosts(data);
-      }
-      setLoading(false);
-    };
-
-    fetchPosts();
-  }, []);
-
-  const handleSearch = (e) => {
-    const query = e.target.value.toLowerCase();
-    setSearchQuery(query);
-
-    const filtered = posts.filter(
-      (post) =>
-        post.title.toLowerCase().includes(query) ||
-        post.content.toLowerCase().includes(query) ||
-        post.written_by.toLowerCase().includes(query)
-    );
-
-    if (filterContentType) {
-      setFilteredPosts(filtered.filter((post) => post.content_type === filterContentType));
-    } else {
-      setFilteredPosts(filtered);
-    }
-  };
-
-  const handleFilterContentType = (e) => {
-    const type = e.target.value;
-    setFilterContentType(type);
-
-    const filtered = posts.filter((post) =>
-      searchQuery
-        ? post.content_type === type &&
-          (post.title.toLowerCase().includes(searchQuery) ||
-            post.content.toLowerCase().includes(searchQuery) ||
-            post.written_by.toLowerCase().includes(searchQuery))
-        : post.content_type === type
-    );
-
-    setFilteredPosts(type ? filtered : posts);
-  };
+  const {
+    paginatedPosts,
+    filteredPosts,
+    page,
+    totalPages,
+    nextPage,
+    prevPage,
+    loading,
+    fetchError,
+    searchQuery,
+    filterContentType,
+    handleSearch,
+    handleFilterContentType,
+  } = useBlogPosts();
 
   if (loading) {
     return (
@@ -70,12 +31,19 @@ const BlogList = () => {
   }
 
   return (
-    <div className="max-w-6xl mx-auto p-6 pt-24 "> {/* Added padding-top to push content below navbar */}
+    <div className="max-w-6xl mx-auto p-6 pt-24">
+      <Helmet>
+        <title>ቤተ ቅኔ | Samuel Fessehaye</title>
+        <meta
+          name="description"
+          content="ቤተ ቅኔ - a collection of Ge'ez Qene and liturgical writings."
+        />
+        <link rel="canonical" href="https://yourwebsite.com/blog" />
+      </Helmet>
       <h1 className="text-4xl font-bold mb-6 text-center text-gray-800">
         ቤተ ቅኔ
       </h1>
 
-      {/* Search and Filter Section */}
       <div className="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
         <input
           type="text"
@@ -90,30 +58,34 @@ const BlogList = () => {
           className="w-full md:w-1/3 border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 shadow-sm"
         >
           <option value="">All Content Types</option>
-          <option value="ግዕዝ">ጉባኤ ቃና - ግዕዝ</option>
-          <option value="እዝል">ጉባኤ ቃና - እዝል</option>
-          <option value="ዘአምላኪየ">ዘአምላኪየ</option>
-          <option value="ሚበዝሑ">ሚበዝሑ</option>
-          <option value="ዋዜማ">ዋዜማ</option>
-          <option value="ሥላሴ">ሥላሴ</option>
-          <option value="ዕጣነ-ሞገር">ዕጣነ ሞገር</option>
-          <option value="አገባብ">አገባብ</option>
+          {BLOG_CONTENT_TYPES.map((type) => (
+            <option key={type.value} value={type.value}>
+              {type.label}
+            </option>
+          ))}
         </select>
       </div>
 
-      {/* Blog Posts */}
+      {fetchError && (
+        <p className="text-red-500 text-center mb-6">{fetchError}</p>
+      )}
+
       {filteredPosts.length === 0 ? (
         <p className="text-gray-500 text-center">
           No blog posts match your search or filter criteria.
         </p>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredPosts.map((post) => (
+          {paginatedPosts.map((post) => (
             <div
               key={post.id}
               className="border rounded-lg p-6 shadow-md bg-blue-100 hover:shadow-lg transition-shadow"
             >
-              <h2 className="text-xl font-semibold text-gray-800">{post.title}</h2>
+              <Link to={`/blog/${post.id}`}>
+                <h2 className="text-xl font-semibold text-gray-800 hover:underline">
+                  {post.title}
+                </h2>
+              </Link>
               <p className="text-sm text-gray-500">
                 By {post.written_by} |{" "}
                 {new Date(post.created_date).toLocaleDateString()}
@@ -121,13 +93,20 @@ const BlogList = () => {
               <div
                 className="mt-4 text-gray-700 whitespace-pre-line"
                 dangerouslySetInnerHTML={{
-                  __html: post.content.replace(/\n/g, "<br />"),
+                  __html: renderBlogContent(post.content),
                 }}
               ></div>
             </div>
           ))}
         </div>
       )}
+
+      <BlogPagination
+        page={page}
+        totalPages={totalPages}
+        onPrev={prevPage}
+        onNext={nextPage}
+      />
     </div>
   );
 };

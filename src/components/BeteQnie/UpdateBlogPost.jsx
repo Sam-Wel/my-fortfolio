@@ -1,6 +1,13 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
+import ReactQuill from "react-quill-new";
+import "react-quill-new/dist/quill.snow.css";
 import { supabase } from "../../util/supabaseClient";
+import { BLOG_CONTENT_TYPES } from "../../util/blogContentTypes";
+import { isBlogContentEmpty } from "../../util/renderBlogContent";
+import { updateBlogPost } from "../../util/blogPostWrites";
+import { useBlogImageUploadModules } from "../../util/useBlogImageUploadModules";
+import { snapshotBlogPostRevision } from "../../util/blogPostRevisions";
 
 const UpdateBlogPost = () => {
   const { id } = useParams(); // Get the blog post ID from the URL
@@ -10,8 +17,11 @@ const UpdateBlogPost = () => {
   const [content, setContent] = useState("");
   const [contentType, setContentType] = useState("");
   const [writtenBy, setWrittenBy] = useState("");
+  const [isPublished, setIsPublished] = useState(true);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
+  const [originalPost, setOriginalPost] = useState(null);
+  const { modules, quillRef } = useBlogImageUploadModules();
 
   useEffect(() => {
     const fetchPost = async () => {
@@ -29,6 +39,10 @@ const UpdateBlogPost = () => {
         setContent(data.content);
         setContentType(data.content_type);
         setWrittenBy(data.written_by);
+        // Defaults true so this behaves correctly even before the
+        // is_published column migration has been run.
+        setIsPublished(data.is_published ?? true);
+        setOriginalPost(data);
       }
     };
 
@@ -37,24 +51,30 @@ const UpdateBlogPost = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    if (isBlogContentEmpty(content)) {
+      setMessage("Please write some content before submitting.");
+      return;
+    }
+
     setLoading(true);
 
-    const { error } = await supabase
-      .from("blog_posts")
-      .update({
-        title,
-        content,
-        content_type: contentType,
-        written_by: writtenBy,
-      })
-      .eq("id", id);
+    await snapshotBlogPostRevision(supabase, id, originalPost);
+
+    const { error } = await updateBlogPost(supabase, id, {
+      title,
+      content,
+      content_type: contentType,
+      written_by: writtenBy,
+      is_published: isPublished,
+    });
 
     if (error) {
       console.error("Error updating blog post:", error);
       setMessage("An error occurred while updating the blog post.");
     } else {
       setMessage("Blog post updated successfully!");
-      setTimeout(() => navigate("/blog"), 1500); // Redirect to blog list after 1.5 seconds
+      setTimeout(() => navigate("/blogEdit"), 1500); // Redirect to blog list after 1.5 seconds
     }
 
     setLoading(false);
@@ -93,14 +113,15 @@ const UpdateBlogPost = () => {
             <label htmlFor="content" className="block text-gray-700 font-medium mb-2">
               Content
             </label>
-            <textarea
+            <ReactQuill
+              ref={quillRef}
               id="content"
-              className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-              rows="6"
+              theme="snow"
+              modules={modules}
               value={content}
-              onChange={(e) => setContent(e.target.value)}
-              required
-            ></textarea>
+              onChange={setContent}
+              className="bg-white"
+            />
           </div>
           <div className="mb-6">
             <label
@@ -116,14 +137,11 @@ const UpdateBlogPost = () => {
               onChange={(e) => setContentType(e.target.value)}
               required
             >
-              <option value="ግዕዝ">ጉባኤ ቃና - ግዕዝ</option>
-              <option value="እዝል">ጉባኤ ቃና - እዝል</option>
-              <option value="ዘአምላኪየ">ዘአምላኪየ</option>
-              <option value="ሚበዝሑ">ሚበዝሑ</option>
-              <option value="ዋዜማ">ዋዜማ</option>
-              <option value="ሥላሴ">ሥላሴ</option>
-              <option value="ዕጣነ-ሞገር">ዕጣነ ሞገር</option>
-              <option value="አገባብ">አገባብ</option>
+              {BLOG_CONTENT_TYPES.map((type) => (
+                <option key={type.value} value={type.value}>
+                  {type.label}
+                </option>
+              ))}
             </select>
           </div>
           <div className="mb-6">
@@ -141,6 +159,18 @@ const UpdateBlogPost = () => {
               onChange={(e) => setWrittenBy(e.target.value)}
               required
             />
+          </div>
+          <div className="mb-6 flex items-center gap-2">
+            <input
+              type="checkbox"
+              id="isPublished"
+              checked={isPublished}
+              onChange={(e) => setIsPublished(e.target.checked)}
+              className="h-4 w-4"
+            />
+            <label htmlFor="isPublished" className="text-gray-700 font-medium">
+              Published (uncheck to unpublish / save as a draft)
+            </label>
           </div>
           <button
             type="submit"
