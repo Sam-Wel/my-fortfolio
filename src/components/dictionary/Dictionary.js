@@ -1,121 +1,55 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { Helmet } from "react-helmet";
-import { FaSearch } from "react-icons/fa";
-import { supabase } from "../../util/supabaseClient";
+import { useDictionarySearch } from "../../hooks/useDictionarySearch";
+import { useRecentSearches } from "../../hooks/useRecentSearches";
+import LanguageSelect from "./LanguageSelect";
+import WordSearchInput from "./WordSearchInput";
+import DictionaryResultsTable from "./DictionaryResultsTable";
+import BrowseWords from "./BrowseWords";
 
 function Dictionary() {
-  const [query, setQuery] = useState("");
-  const [selectedLanguage, setSelectedLanguage] = useState("gz"); // Default to Ge'ez
-  const [languages, setLanguages] = useState([]);
-  const [results, setResults] = useState([]);
-  const [suggestions, setSuggestions] = useState([]);
-  const [sewasewExamples, setSewasewExamples] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+  const {
+    query,
+    onQueryChange,
+    selectedLanguage,
+    setSelectedLanguage,
+    languages,
+    languageMap,
+    results,
+    suggestions,
+    selectSuggestion,
+    sewasewExamples,
+    loading,
+    error,
+    handleSearch,
+    browseLetters,
+    browseWords,
+    browseLoading,
+    loadBrowseLetters,
+    loadBrowseWords,
+  } = useDictionarySearch();
+  const { recentSearches, addRecentSearch } = useRecentSearches();
+  const [browseOpen, setBrowseOpen] = useState(false);
 
-  // Fetch available languages
-  useEffect(() => {
-    const fetchLanguages = async () => {
-      try {
-        const { data, error } = await supabase.from("languages").select("*");
-        if (error) {
-          console.error("Error fetching languages:", error);
-        } else {
-          setLanguages(data);
-        }
-      } catch (err) {
-        console.error("Unexpected error:", err);
-      }
-    };
-
-    fetchLanguages();
-  }, []);
-
-  // Map language codes to language names
-  const languageMap = languages.reduce((map, lang) => {
-    map[lang.language_code] = lang.language_name;
-    return map;
-  }, {});
-
-  // Fetch suggestions as the user types
-  const fetchSuggestions = async (value) => {
-    if (!value.trim() || !selectedLanguage) {
-      setSuggestions([]);
-      return;
-    }
-
-    try {
-      const { data, error } = await supabase
-        .from("words")
-        .select("word")
-        .eq("language_code", selectedLanguage)
-        .ilike("word", `${value}%`) // Match words starting with the input
-        .limit(5); // Limit suggestions to 5
-
-      if (error) {
-        console.error("Error fetching suggestions:", error);
-      } else {
-        setSuggestions(data.map((item) => item.word));
-      }
-    } catch (err) {
-      console.error("Unexpected error fetching suggestions:", err);
+  const runSearch = async (searchQuery, searchLanguage) => {
+    const result = await handleSearch(searchQuery, searchLanguage);
+    if (result) {
+      addRecentSearch(
+        result.query,
+        result.language,
+        languageMap[result.language] || result.language
+      );
     }
   };
 
-  const handleSearch = async () => {
-    if (!query.trim() || !selectedLanguage) {
-      setError("Please enter a search term and select a language.");
-      return;
-    }
-
-    setLoading(true);
-    setError(null);
-    setSewasewExamples([]);
-    setResults([]);
-
-    try {
-      // Fetch translations
-      const { data: translationData, error: translationError } = await supabase.rpc(
-        "get_translations",
-        {
-          search_word: query.trim(), // Removed wildcards
-          language: selectedLanguage,
-        }
-      );
-
-      if (translationError) {
-        setError("Failed to fetch data. Please try again.");
-        console.error(translationError);
-      } else {
-        setResults(translationData);
-      }
-
-      // Fetch Sewasew examples if the searched language is Ge'ez
-      if (selectedLanguage === "gz") {
-        const { data: sewasewData, error: sewasewError } = await supabase
-          .from("sewasew")
-          .select("sewasew_text")
-          .in(
-            "word_id",
-            translationData.map((item) => item.word_id) // Use the word IDs from the results
-          );
-
-        if (sewasewError) {
-          console.error("Error fetching Sewasew examples:", sewasewError);
-        } else {
-          setSewasewExamples(sewasewData);
-        }
-      }
-    } catch (err) {
-      setError("An unexpected error occurred.");
-      console.error(err);
-    } finally {
-      setLoading(false);
-    }
+  const toggleBrowse = () => {
+    const next = !browseOpen;
+    setBrowseOpen(next);
+    if (next) loadBrowseLetters();
   };
 
   return (
-    <div className="flex h-screen w-full min-h-screen flex-col items-center justify-center bg-gradient-to-b from-gray-100 to-gray-200 p-4 pt-24">
+    <div className="flex w-full min-h-screen flex-col items-center bg-gradient-to-b from-gray-100 to-gray-200 p-4 pt-24">
       <Helmet>
         <title>Samuel Fessehaye | Geez Dictionary | Tigrigna | Amharic | ግእዝ | ትግርኛ | አምሓርኛ| ቅኔ| መጽሐፈግስ| ወስዋስው</title>
         <meta
@@ -131,99 +65,70 @@ function Dictionary() {
       </Helmet>
       <h1 className="text-4xl font-bold text-blue-700 mb-6">Dictionary</h1>
 
-      {/* Language Selection Dropdown */}
-      <div className="mb-4 w-full max-w-lg">
-        <label className="block text-gray-600 mb-2 text-lg">Select Language:</label>
-        <select
-          value={selectedLanguage}
-          onChange={(e) => setSelectedLanguage(e.target.value)}
-          className="w-full p-3 border rounded-lg shadow-sm focus:outline-none focus:ring focus:border-blue-400"
-        >
-          {languages.map((language) => (
-            <option key={language.language_code} value={language.language_code}>
-              {language.language_name}
-            </option>
-          ))}
-        </select>
-      </div>
+      <LanguageSelect
+        languages={languages}
+        value={selectedLanguage}
+        onChange={setSelectedLanguage}
+      />
 
-      {/* Search Bar */}
-      <div className="w-full max-w-lg">
-        <div className="flex items-center border rounded-lg shadow-sm w-full relative">
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              fetchSuggestions(e.target.value);
-            }}
-            placeholder="Enter a word to search..."
-            className="w-full p-4 pl-12 text-lg rounded-lg focus:outline-none focus:ring focus:border-blue-400"
-          />
-          <FaSearch className="absolute left-4 text-blue-500 text-xl" />
-        </div>
-        {suggestions.length > 0 && (
-          <ul className="absolute bg-white border rounded-lg shadow-lg mt-2 w-full z-10">
-            {suggestions.map((suggestion, index) => (
-              <li
-                key={index}
-                className="p-2 hover:bg-gray-100 cursor-pointer"
-                onClick={() => {
-                  setQuery(suggestion);
-                  setSuggestions([]);
-                }}
-              >
-                {suggestion}
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+      <WordSearchInput
+        query={query}
+        onChange={onQueryChange}
+        suggestions={suggestions}
+        onSuggestionClick={selectSuggestion}
+        onSubmit={() => runSearch()}
+      />
 
-      {/* Search Button */}
       <button
-        onClick={handleSearch}
+        onClick={() => runSearch()}
         className="mt-4 w-full max-w-lg bg-blue-600 text-white py-3 rounded-lg shadow-lg hover:bg-blue-700"
       >
         Search
       </button>
 
-      {/* Loading and Error Messages */}
+      <button
+        onClick={toggleBrowse}
+        className="mt-2 w-full max-w-lg text-blue-600 py-2 rounded-lg hover:underline"
+      >
+        {browseOpen ? "Hide Browse A-Z" : "Browse A-Z"}
+      </button>
+
+      {browseOpen && (
+        <div className="w-full max-w-lg mt-2">
+          <BrowseWords
+            letters={browseLetters}
+            words={browseWords}
+            loading={browseLoading}
+            onSelectLetter={loadBrowseWords}
+            onSelectWord={(word) => runSearch(word, selectedLanguage)}
+          />
+        </div>
+      )}
+
+      {recentSearches.length > 0 && (
+        <div className="w-full max-w-lg mt-4">
+          <p className="text-sm text-gray-500 mb-1">Recent searches:</p>
+          <div className="flex flex-wrap gap-2">
+            {recentSearches.map((item, index) => (
+              <button
+                key={`${item.language}-${item.query}-${index}`}
+                onClick={() => runSearch(item.query, item.language)}
+                className="px-3 py-1 rounded-full bg-white border text-sm text-gray-700 hover:bg-gray-100"
+              >
+                {item.query}{" "}
+                <span className="text-gray-400">({item.languageLabel})</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       {loading && <p className="text-gray-500 mt-4">Loading...</p>}
       {error && <p className="text-red-500 mt-4">{error}</p>}
 
-      {/* Results Display */}
       <div className="mt-8 w-full max-w-3xl">
         {results.length > 0 ? (
-          <div className="p-6 border rounded-lg shadow-xl bg-white">
-            <h2 className="text-2xl font-semibold text-gray-800 mb-4">Results:</h2>
-            <table className="table-auto w-full text-left">
-              <thead>
-                <tr className="border-b-2 border-gray-200">
-                  <th className="p-2 text-blue-600">Language</th>
-                  <th className="p-2 text-blue-600">Translations</th>
-                </tr>
-              </thead>
-              <tbody>
-                {Object.entries(
-                  results.reduce((acc, result) => {
-                    const lang =
-                      languageMap[result.target_language] || result.target_language;
-                    if (!acc[lang]) acc[lang] = [];
-                    acc[lang].push(result.translated_word);
-                    return acc;
-                  }, {})
-                ).map(([language, words], index) => (
-                  <tr key={index} className="border-b border-gray-100">
-                    <td className="p-2 font-medium text-gray-700">{language}</td>
-                    <td className="p-2 text-gray-700">
-                      {words.join(language === "ኢንግልሽ - English" ? ", " : "፣")}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <DictionaryResultsTable results={results} languageMap={languageMap} />
         ) : (
           !loading && query.trim() && (
             <p className="text-gray-500 mt-4">No results found.</p>
@@ -231,14 +136,13 @@ function Dictionary() {
         )}
       </div>
 
-      {/* Sewasew Section */}
       {sewasewExamples.length > 0 && (
         <div className="mt-8 w-full max-w-3xl">
           <div className="p-6 border rounded-lg shadow-xl bg-white">
             <h2 className="text-2xl font-semibold text-gray-800 mb-4">Sewasew:</h2>
             <ul className="list-disc pl-6">
-              {sewasewExamples.map((example, index) => (
-                <li key={index} className="text-gray-700 mb-2">
+              {sewasewExamples.map((example) => (
+                <li key={example.sewasew_id} className="text-gray-700 mb-2">
                   {example.sewasew_text}
                 </li>
               ))}

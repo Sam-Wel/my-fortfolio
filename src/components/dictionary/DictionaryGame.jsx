@@ -11,8 +11,13 @@ const DictionaryGame = () => {
   const [currentChallenge, setCurrentChallenge] = useState(null);
   const [userAnswer, setUserAnswer] = useState(null);
   const [score, setScore] = useState(0);
+  const [statusMessage, setStatusMessage] = useState(null);
+  const [gameOverMessage, setGameOverMessage] = useState(null);
+  const [loading, setLoading] = useState(false);
 
   const startGame = async () => {
+    setLoading(true);
+    setStatusMessage(null);
     try {
       // Fetch Ge'ez words with the given suffix
       const { data: wordsData, error: wordsError } = await supabase
@@ -20,155 +25,154 @@ const DictionaryGame = () => {
         .select("word_id, word")
         .eq("language_code", "gz")
         .ilike("word", `%${suffix}`);
-  
+
       if (wordsError) {
         console.error("Error fetching Ge'ez words:", wordsError);
-        alert("Error fetching Ge'ez words. Please try again.");
+        setStatusMessage("Error fetching Ge'ez words. Please try again.");
+        setLoading(false);
         return;
       }
-  
+
       if (!wordsData || wordsData.length === 0) {
         console.warn(`No words found with suffix '${suffix}'.`);
-        alert(`No words found with suffix '${suffix}'.`);
+        setStatusMessage(`No words found with suffix '${suffix}'.`);
+        setLoading(false);
         return;
       }
-  
-      console.log("Fetched Ge'ez Words:", wordsData);
-  
+
       // Fetch translations for all Ge'ez words
       const geezWordIds = wordsData.map((word) => word.word_id);
       const { data: translationsData, error: translationsError } = await supabase
         .from("translationmappings")
         .select(
           `
-          word_id, 
-          related_word_id, 
+          word_id,
+          related_word_id,
           words!translationmappings_related_word_id_fkey(word, language_code)
           `
         )
         .in("word_id", geezWordIds)
         .eq("words.language_code", languageCode);
-  
+
       if (translationsError) {
         console.error("Error fetching translations:", translationsError);
-        alert("Error fetching translations. Please try again.");
+        setStatusMessage("Error fetching translations. Please try again.");
+        setLoading(false);
         return;
       }
-  
+
       // Separate valid and invalid Ge'ez words
       const validGeezWords = [];
       const invalidGeezWords = [];
-  
+
       wordsData.forEach((word) => {
         const hasValidTranslation = translationsData.some(
           (t) => t.word_id === word.word_id && t.words?.word
         );
-  
+
         if (hasValidTranslation) {
           validGeezWords.push(word);
         } else {
           invalidGeezWords.push(word);
         }
       });
-  
-      // Log words with no valid translations
+
       if (invalidGeezWords.length > 0) {
         console.warn("Ge'ez Words with No Valid Translations:", invalidGeezWords);
       }
-  
+
       if (validGeezWords.length === 0) {
         console.warn("No valid translations found for the selected suffix.");
-        alert("No valid translations found for the selected suffix.");
+        setStatusMessage("No valid translations found for the selected suffix.");
+        setLoading(false);
         return;
       }
-  
-      console.log("Filtered Valid Ge'ez Words:", validGeezWords);
-  
+
       // Shuffle the Ge'ez words
       const shuffledWords = validGeezWords.sort(() => Math.random() - 0.5);
       setGeezWords(shuffledWords);
       setTranslations(translationsData);
-  
+
       // Start the first challenge
       setCurrentChallengeIndex(0);
       setScore(0);
       setGameStarted(true);
       setUserAnswer(null);
+      setGameOverMessage(null);
       loadChallenge(shuffledWords[0], translationsData);
     } catch (error) {
       console.error("Error starting game:", error);
+      setStatusMessage("An unexpected error occurred. Please try again.");
+    } finally {
+      setLoading(false);
     }
   };
-  
-  
-  
-  
-  
-  
-  const loadChallenge = (geezWord, translations) => {
+
+  const loadChallenge = (geezWord, translations, index = currentChallengeIndex) => {
     try {
       // Find valid translations for the current Ge'ez word
       const currentTranslations = translations.filter(
         (t) => t.word_id === geezWord.word_id && t.words?.word
       );
-  
+
       if (currentTranslations.length === 0) {
         console.warn(`No valid translations found for Ge'ez word: ${geezWord.word}`);
-        const nextIndex = currentChallengeIndex + 1;
-  
-        // Check if there are remaining challenges
+        const nextIndex = index + 1;
+
         if (nextIndex < geezWords.length) {
           setCurrentChallengeIndex(nextIndex);
-          loadChallenge(geezWords[nextIndex], translations);
+          loadChallenge(geezWords[nextIndex], translations, nextIndex);
         } else {
-          alert("Game Over! No more challenges.");
+          setGameOverMessage("Game Over! No more challenges.");
           setGameStarted(false);
         }
         return;
       }
-  
+
       // Randomly select one correct translation
       const randomIndex = Math.floor(Math.random() * currentTranslations.length);
       const correctTranslation = currentTranslations[randomIndex]?.words;
-  
+
       if (!correctTranslation || !correctTranslation.word) {
         console.warn("Correct translation is missing 'word' property.");
-        const nextIndex = currentChallengeIndex + 1;
-  
-        // Check if there are remaining challenges
+        const nextIndex = index + 1;
+
         if (nextIndex < geezWords.length) {
           setCurrentChallengeIndex(nextIndex);
-          loadChallenge(geezWords[nextIndex], translations);
+          loadChallenge(geezWords[nextIndex], translations, nextIndex);
         } else {
-          alert("Game Over! No more challenges.");
+          setGameOverMessage("Game Over! No more challenges.");
           setGameStarted(false);
         }
         return;
       }
-  
+
       const correctOption = correctTranslation.word;
-  
+
       // Shuffle translations to randomize distractor selection
       const shuffledTranslations = [...translations].sort(() => Math.random() - 0.5);
-  
+
       // Create unique distractors that do not repeat
       const distractors = [...new Set(
         shuffledTranslations
           .filter((t) => t.word_id !== geezWord.word_id && t.words?.word && t.words.word !== correctOption)
           .map((t) => t.words.word)
       )];
-  
-      // Ensure at least 3 distractors are available
-      while (distractors.length < 3) {
+
+      // Ensure at least 3 distractors are available, without spinning forever
+      // if the translation pool is too small to supply them.
+      let attempts = 0;
+      while (distractors.length < 3 && attempts < shuffledTranslations.length * 2) {
         const randomExtra = shuffledTranslations[Math.floor(Math.random() * shuffledTranslations.length)];
         if (randomExtra?.words?.word && !distractors.includes(randomExtra.words.word) && randomExtra.words.word !== correctOption) {
           distractors.push(randomExtra.words.word);
         }
+        attempts += 1;
       }
-  
-      // Combine the correct option with distractors and shuffle
+
+      // Combine the correct option with whatever distractors we found and shuffle
       const options = [correctOption, ...distractors.slice(0, 3)].sort(() => Math.random() - 0.5);
-  
+
       setCurrentChallenge({
         geez: geezWord.word,
         options,
@@ -178,9 +182,6 @@ const DictionaryGame = () => {
       console.error("Error loading challenge:", error);
     }
   };
-  
-  
-  
 
   const handleAnswer = (option) => {
     const isCorrect = option === currentChallenge.correctOption;
@@ -194,9 +195,9 @@ const DictionaryGame = () => {
       const nextIndex = currentChallengeIndex + 1;
       if (nextIndex < geezWords.length) {
         setCurrentChallengeIndex(nextIndex);
-        loadChallenge(geezWords[nextIndex], translations);
+        loadChallenge(geezWords[nextIndex], translations, nextIndex);
       } else {
-        alert(`Game Over! Your score: ${score + (isCorrect ? 1 : 0)}`);
+        setGameOverMessage(`Game Over! Your score: ${score + (isCorrect ? 1 : 0)}`);
         setGameStarted(false);
         setGeezWords([]);
         setTranslations([]);
@@ -253,14 +254,33 @@ const DictionaryGame = () => {
     fontSize: "1.2rem",
     fontWeight: "bold",
     color: "#fff",
-    backgroundColor: "#007bff",
+    backgroundColor: loading ? "#8bb8e8" : "#007bff",
     border: "none",
     borderRadius: "8px",
-    cursor: "pointer",
+    cursor: loading ? "not-allowed" : "pointer",
     transition: "background-color 0.3s ease",
   };
 
+  const statusMessageStyle = {
+    color: "#c0392b",
+    backgroundColor: "#fdecea",
+    border: "1px solid #f5c6cb",
+    borderRadius: "8px",
+    padding: "0.75rem 1rem",
+    marginBottom: "1rem",
+    fontSize: "0.95rem",
+  };
 
+  const gameOverStyle = {
+    color: "#155724",
+    backgroundColor: "#d4edda",
+    border: "1px solid #c3e6cb",
+    borderRadius: "8px",
+    padding: "0.75rem 1rem",
+    marginBottom: "1rem",
+    fontSize: "1rem",
+    fontWeight: "bold",
+  };
 
   const optionButtonStyle = (option) => ({
     padding: "0.5rem 1rem",
@@ -311,6 +331,8 @@ const DictionaryGame = () => {
           <p style={{ marginBottom: "1rem", fontSize: "1rem", color: "#6c757d" }}>
             Test your knowledge of Ge'ez words and their translations.
           </p>
+          {statusMessage && <p style={statusMessageStyle}>{statusMessage}</p>}
+          {gameOverMessage && <p style={gameOverStyle}>{gameOverMessage}</p>}
           <label htmlFor="language-select" style={labelStyle}>
             Select Language:
           </label>
@@ -363,11 +385,16 @@ const DictionaryGame = () => {
           <br />
           <button
             style={startButtonStyle}
-            onMouseEnter={(e) => (e.target.style.backgroundColor = "#0056b3")}
-            onMouseLeave={(e) => (e.target.style.backgroundColor = "#007bff")}
+            onMouseEnter={(e) => {
+              if (!loading) e.target.style.backgroundColor = "#0056b3";
+            }}
+            onMouseLeave={(e) => {
+              if (!loading) e.target.style.backgroundColor = "#007bff";
+            }}
             onClick={startGame}
+            disabled={loading}
           >
-            Start Game
+            {loading ? "Loading..." : "Start Game"}
           </button>
         </div>
       ) : (
