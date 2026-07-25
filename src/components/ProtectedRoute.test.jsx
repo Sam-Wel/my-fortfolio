@@ -1,11 +1,12 @@
 import React from "react";
+import { vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter, Routes, Route } from "react-router-dom";
 import ProtectedRoute from "./ProtectedRoute";
 import { useAuth } from "../context/AuthContext";
 
-jest.mock("../context/AuthContext", () => ({
-  useAuth: jest.fn(),
+vi.mock("../context/AuthContext", () => ({
+  useAuth: vi.fn(),
 }));
 
 const renderProtected = () =>

@@ -1,6 +1,8 @@
-jest.mock("../util/supabaseClient", () => ({
+import { vi } from "vitest";
+
+vi.mock("../util/supabaseClient", () => ({
   supabase: {
-    from: jest.fn(),
+    from: vi.fn(),
   },
 }));
 
@@ -9,11 +11,11 @@ import { supabase } from "../util/supabaseClient";
 import { useBlogPosts } from "./useBlogPosts";
 
 const makeFromChain = ({ selectResult, deleteResult }) => ({
-  select: jest.fn(() => ({
-    order: jest.fn().mockResolvedValue(selectResult),
+  select: vi.fn(() => ({
+    order: vi.fn().mockResolvedValue(selectResult),
   })),
-  delete: jest.fn(() => ({
-    eq: jest.fn().mockResolvedValue(deleteResult),
+  delete: vi.fn(() => ({
+    eq: vi.fn().mockResolvedValue(deleteResult),
   })),
 });
 
