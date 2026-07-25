@@ -1,8 +1,10 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 
 const AdminDashboard = () => {
   const navigate = useNavigate();
+  const { signOut } = useAuth();
 
   const links = [
     { name: "Add Blog Post", path: "/add-blog" },
@@ -11,12 +13,25 @@ const AdminDashboard = () => {
     { name: "Manage Blog posts", path: "/blogEdit" },
   ];
 
+  const handleLogout = async () => {
+    await signOut();
+    navigate("/login");
+  };
+
   return (
     <div className="bg-dark-blue text-white min-h-screen flex items-center justify-center px-8">
       <div className="w-full max-w-4xl bg-white shadow-lg rounded-lg p-8">
-        <h1 className="text-4xl font-bold text-blue-600 mb-6 text-center">
-          Admin Dashboard
-        </h1>
+        <div className="flex justify-between items-center mb-6">
+          <h1 className="text-4xl font-bold text-blue-600 text-center">
+            Admin Dashboard
+          </h1>
+          <button
+            onClick={handleLogout}
+            className="bg-red-500 text-white rounded-lg px-4 py-2 hover:bg-red-600 transition-colors"
+          >
+            Logout
+          </button>
+        </div>
         <p className="text-gray-700 text-lg mb-8 text-center">
           Welcome, Admin! Manage your application below.
         </p>
