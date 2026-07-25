@@ -1,4 +1,5 @@
 import React from "react";
+import { Helmet } from "react-helmet";
 
 const Hobby = () => {
   const techs = [
@@ -30,6 +31,14 @@ const Hobby = () => {
 
   return (
     <div className=" bg-dark-blue">
+    <Helmet>
+      <title>Samuel Fessehaye | Hobbies</title>
+      <meta
+        name="description"
+        content="Samuel Fessehaye's hobbies: Eritrean/Ethiopian instruments, history books, movies, and sports."
+      />
+      <link rel="canonical" href="https://yourwebsite.com/hobby" />
+    </Helmet>
     <div className="">
           <p className="text-blue-500 text-4xl font-bold border-b-4 h-6 p-3">
           </p>

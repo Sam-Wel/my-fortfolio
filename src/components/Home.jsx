@@ -1,4 +1,5 @@
 import React from "react";
+import { Helmet } from "react-helmet";
 import profile from "../assets/profile1.png";
 import About from "./personal/About";
 import Experience from "./personal/Experience";
@@ -7,6 +8,14 @@ import Contact from "./personal/Contact";
 const Home = () => {
   return (
     <div className="pt-32 bg-dark-blue">
+      <Helmet>
+        <title>Samuel Fessehaye | Full Stack Developer</title>
+        <meta
+          name="description"
+          content="Samuel Fessehaye's personal portfolio: Full Stack Developer with a B.S. in Computer Science, focused on Software Engineering and AI/ML."
+        />
+        <link rel="canonical" href="https://yourwebsite.com/" />
+      </Helmet>
       {/* Hero Section */}
       <div
         id="home"
