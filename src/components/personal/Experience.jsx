@@ -12,6 +12,7 @@ import {
   SiPostgresql,
 } from "react-icons/si";
 import { FaReact, FaAws } from "react-icons/fa";
+import Reveal from "./Reveal";
 
 const roles = [
   {
@@ -68,11 +69,11 @@ const Experience = () => {
   return (
     <div
       id="experience"
-      className="bg-dark-blue text-white min-h-screen flex items-center justify-center px-8 py-16"
+      className="bg-dark-blue bg-glow text-white min-h-screen flex items-center justify-center px-8 py-16"
     >
-      <div className="max-w-4xl w-full">
+      <Reveal className="max-w-4xl w-full">
         <h2
-          className="text-5xl font-bold text-blue-500 border-b-4 border-blue-900 pb-4 text-center"
+          className="text-5xl font-bold text-gradient animate-gradient-shift border-b-4 border-blue-900 pb-4 text-center"
           style={{ fontFamily: "Raleway, sans-serif" }}
         >
           Experience
@@ -82,7 +83,7 @@ const Experience = () => {
           {roles.map(({ id, title, company, location, dates, bullets }) => (
             <div
               key={id}
-              className="bg-gradient-to-b from-blue-700 to-blue-900 p-6 rounded-lg shadow-lg"
+              className="bg-gradient-to-b from-blue-700 to-blue-900 p-6 rounded-lg shadow-lg transition-all duration-300 hover:shadow-cyan-400/20 hover:shadow-2xl hover:-translate-y-1"
             >
               <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1">
                 <h3 className="text-xl font-bold">
@@ -111,14 +112,14 @@ const Experience = () => {
           {skills.map(({ id, icon, name }) => (
             <div
               key={id}
-              className="flex flex-col items-center bg-gradient-to-b from-blue-700 to-blue-900 p-4 rounded-lg shadow hover:scale-105 transform transition-transform duration-300"
+              className="flex flex-col items-center bg-gradient-to-b from-blue-700 to-blue-900 p-4 rounded-lg shadow hover:scale-110 hover:shadow-cyan-400/30 hover:shadow-lg transform transition-all duration-300"
             >
               <div className="text-3xl mb-2">{icon}</div>
               <p className="text-xs font-medium text-center">{name}</p>
             </div>
           ))}
         </div>
-      </div>
+      </Reveal>
     </div>
   );
 };

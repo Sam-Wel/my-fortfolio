@@ -1,5 +1,6 @@
 import React from "react";
 import { FaGithub, FaExternalLinkAlt } from "react-icons/fa";
+import Reveal from "./Reveal";
 
 const projects = [
   {
@@ -38,11 +39,11 @@ const Projects = () => {
   return (
     <div
       id="projects"
-      className="w-full min-h-screen bg-dark-blue text-gray-300 flex flex-col justify-center items-center py-12"
+      className="w-full min-h-screen bg-dark-blue bg-glow text-gray-300 flex flex-col justify-center items-center py-12"
     >
-      <div className="max-w-screen-lg w-full text-center px-8">
+      <Reveal className="max-w-screen-lg w-full text-center px-8">
         <h2
-          className="text-5xl font-bold text-blue-500 border-b-4 border-blue-900 pb-4"
+          className="text-5xl font-bold text-gradient animate-gradient-shift border-b-4 border-blue-900 pb-4"
           style={{ fontFamily: "Raleway, sans-serif" }}
         >
           Projects
@@ -53,7 +54,7 @@ const Projects = () => {
             ({ id, title, description, stack, demoHref, demoInternal, codeHref }) => (
               <div
                 key={id}
-                className="flex flex-col bg-gradient-to-b from-blue-700 to-blue-900 p-6 rounded-lg shadow-lg text-left"
+                className="flex flex-col bg-gradient-to-b from-blue-700 to-blue-900 p-6 rounded-lg shadow-lg text-left transition-all duration-300 hover:-translate-y-2 hover:shadow-cyan-400/20 hover:shadow-2xl"
               >
                 <h3
                   className="text-xl font-bold text-white mb-3"
@@ -80,7 +81,7 @@ const Projects = () => {
                     {...(demoInternal
                       ? {}
                       : { target: "_blank", rel: "noreferrer" })}
-                    className="inline-flex items-center gap-2 text-sm font-medium text-white hover:text-blue-200 transition"
+                    className="inline-flex items-center gap-2 text-sm font-medium text-white hover:text-accent-400 transition-all duration-300 hover:translate-x-0.5"
                   >
                     <FaExternalLinkAlt /> Live Demo
                   </a>
@@ -88,7 +89,7 @@ const Projects = () => {
                     href={codeHref}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-2 text-sm font-medium text-white hover:text-blue-200 transition"
+                    className="inline-flex items-center gap-2 text-sm font-medium text-white hover:text-accent-400 transition-all duration-300 hover:translate-x-0.5"
                   >
                     <FaGithub /> View Code
                   </a>
@@ -97,7 +98,7 @@ const Projects = () => {
             )
           )}
         </div>
-      </div>
+      </Reveal>
     </div>
   );
 };

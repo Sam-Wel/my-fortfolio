@@ -1,14 +1,15 @@
 import React from "react";
+import Reveal from "./Reveal";
 
 const About = () => {
   return (
     <div
       id="about"
-      className="w-full min-h-screen bg-dark-blue text-gray-300 flex flex-col justify-center items-center py-12"
+      className="w-full min-h-screen bg-dark-blue bg-glow text-gray-300 flex flex-col justify-center items-center py-12"
     >
-      <div className="max-w-screen-lg text-center px-8">
+      <Reveal className="max-w-screen-lg text-center px-8">
         <h2
-          className="text-5xl font-bold text-blue-500 border-b-4 border-blue-900 pb-4"
+          className="text-5xl font-bold text-gradient animate-gradient-shift border-b-4 border-blue-900 pb-4"
           style={{ fontFamily: "Raleway, sans-serif" }}
         >
           About
@@ -25,7 +26,7 @@ const About = () => {
         tools like the dictionary and blog on this site to help preserve
         Ge'ez, Tigrinya, and Amharic language and culture.
         </p>
-      </div>
+      </Reveal>
     </div>
   );
 };

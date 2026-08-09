@@ -67,7 +67,7 @@ const NavBar = () => {
   ];
 
   return (
-    <div className="fixed w-full z-50 bg-[#0D112B] shadow-lg">
+    <div className="fixed w-full z-50 bg-[#0D112B]/90 backdrop-blur-md shadow-lg transition-all duration-300">
       {/* Desktop Navbar */}
       <div className="flex justify-between items-center h-20 px-4 text-white">
         {/* Logo */}
@@ -76,7 +76,7 @@ const NavBar = () => {
             navigate("/"); // Navigate to Home page
             scrollToSection("home"); // Scroll to the "home" section
           }}
-          className="text-3xl font-bold text-blue-500 cursor-pointer"
+          className="text-3xl font-bold text-gradient cursor-pointer transition-transform duration-300 hover:scale-105"
         >
           SAMUEL FESSEHAYE
         </div>
@@ -88,7 +88,7 @@ const NavBar = () => {
               <li
                 key={id}
                 onClick={() => navigate(path)}
-                className="cursor-pointer hover:text-blue-400 transition"
+                className="relative cursor-pointer transition-colors duration-300 hover:text-accent-400 after:content-[''] after:absolute after:left-0 after:-bottom-1 after:h-0.5 after:w-0 after:bg-accent-400 after:transition-all after:duration-300 hover:after:w-full"
               >
                 {label}
               </li>
@@ -96,7 +96,7 @@ const NavBar = () => {
               <li
                 key={id}
                 onClick={() => handleNavigation(link)}
-                className="cursor-pointer hover:text-blue-400 transition"
+                className="relative cursor-pointer transition-colors duration-300 hover:text-accent-400 after:content-[''] after:absolute after:left-0 after:-bottom-1 after:h-0.5 after:w-0 after:bg-accent-400 after:transition-all after:duration-300 hover:after:w-full"
               >
                 {label}
               </li>
@@ -113,7 +113,7 @@ const NavBar = () => {
                 target="_blank"
                 rel="noreferrer"
                 download={download}
-                className="text-xl hover:text-blue-400 transition"
+                className="text-xl inline-block transition-all duration-300 hover:text-accent-400 hover:scale-125 hover:-translate-y-0.5"
               >
                 {icon}
               </a>
@@ -124,7 +124,7 @@ const NavBar = () => {
         {/* Mobile Menu Toggle */}
         <div
           onClick={() => setNav(!nav)}
-          className="cursor-pointer md:hidden text-blue-500"
+          className="cursor-pointer md:hidden text-blue-500 transition-transform duration-300 hover:scale-110"
         >
           {nav ? <FaTimes size={30} /> : <FaBars size={30} />}
         </div>
@@ -132,7 +132,7 @@ const NavBar = () => {
 
       {/* Mobile Menu */}
       {nav && (
-        <div className="fixed inset-0 bg-gradient-to-b from-blue-600 to-blue-900 text-white flex flex-col items-center justify-start z-40 overflow-y-auto">
+        <div className="fixed inset-0 bg-gradient-to-b from-blue-600 to-blue-900 text-white flex flex-col items-center justify-start z-40 overflow-y-auto animate-fade-in-up">
           <div className="w-full flex justify-end px-4 pt-4">
             <FaTimes
               size={30}
@@ -149,7 +149,7 @@ const NavBar = () => {
                     navigate(path);
                     setNav(false);
                   }}
-                  className="cursor-pointer hover:text-blue-400 transition"
+                  className="cursor-pointer transition-all duration-300 hover:text-accent-400 hover:scale-105"
                 >
                   {label}
                 </li>
@@ -157,7 +157,7 @@ const NavBar = () => {
                 <li
                   key={id}
                   onClick={() => handleNavigation(link)}
-                  className="cursor-pointer hover:text-blue-400 transition"
+                  className="cursor-pointer transition-all duration-300 hover:text-accent-400 hover:scale-105"
                 >
                   {label}
                 </li>
@@ -172,7 +172,7 @@ const NavBar = () => {
                   target="_blank"
                   rel="noreferrer"
                   download={download}
-                  className="text-2xl hover:text-blue-400 transition"
+                  className="text-2xl transition-all duration-300 hover:text-accent-400 hover:scale-125"
                 >
                   {icon}
                 </a>
