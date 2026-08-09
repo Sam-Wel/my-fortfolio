@@ -131,39 +131,43 @@ const NavBar = () => {
 
       {/* Mobile Menu */}
       {nav && (
-        <div className="fixed inset-0 bg-gradient-to-b from-blue-600 to-blue-900 text-white flex flex-col items-center justify-start z-40 overflow-y-auto animate-fade-in-up">
-          <div className="w-full flex justify-end px-4 pt-4">
-            <FaTimes
-              size={30}
-              className="cursor-pointer"
+        <div className="fixed inset-0 bg-[#0D112B] text-white flex flex-col z-40 overflow-y-auto">
+          <div className="w-full flex justify-between items-center h-20 px-4 border-b border-white/10">
+            <span className="text-2xl font-bold text-blue-500">SAMUEL FESSEHAYE</span>
+            <button
               onClick={() => setNav(false)}
-            />
+              aria-label="Close menu"
+              className="p-2 -mr-2 rounded-full text-gray-300 hover:text-white hover:bg-white/10 transition-colors duration-300"
+            >
+              <FaTimes size={24} />
+            </button>
           </div>
-          <ul className="flex flex-col items-center space-y-6 mt-10 text-xl">
-            {links.map(({ id, label, link, path }) =>
-              path ? (
-                <li
-                  key={id}
+
+          <ul className="flex flex-col px-6 py-2">
+            {links.map(({ id, label, link, path }, index) => (
+              <li
+                key={id}
+                style={{ animationDelay: `${index * 40}ms` }}
+                className="opacity-0 animate-fade-in-up border-b border-white/10 last:border-b-0"
+              >
+                <button
                   onClick={() => {
-                    navigate(path);
-                    setNav(false);
+                    if (path) {
+                      navigate(path);
+                      setNav(false);
+                    } else {
+                      handleNavigation(link);
+                    }
                   }}
-                  className="cursor-pointer transition-all duration-300 hover:text-blue-400 hover:scale-105"
+                  className="w-full text-left py-4 text-xl font-medium text-gray-200 hover:text-blue-400 hover:pl-2 transition-all duration-300"
                 >
                   {label}
-                </li>
-              ) : (
-                <li
-                  key={id}
-                  onClick={() => handleNavigation(link)}
-                  className="cursor-pointer transition-all duration-300 hover:text-blue-400 hover:scale-105"
-                >
-                  {label}
-                </li>
-              )
-            )}
+                </button>
+              </li>
+            ))}
           </ul>
-          <ul className="flex flex-wrap justify-center items-center mt-8 space-x-4">
+
+          <ul className="flex flex-wrap items-center justify-center gap-6 mt-auto px-6 py-8 border-t border-white/10">
             {socials.map(({ id, icon, href, download }) => (
               <li key={id}>
                 <a
@@ -171,7 +175,7 @@ const NavBar = () => {
                   target="_blank"
                   rel="noreferrer"
                   download={download}
-                  className="text-2xl transition-all duration-300 hover:text-blue-400 hover:scale-125"
+                  className="text-xl text-gray-300 inline-block transition-all duration-300 hover:text-blue-400 hover:-translate-y-0.5"
                 >
                   {icon}
                 </a>
