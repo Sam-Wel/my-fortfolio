@@ -58,8 +58,7 @@ const NavBar = () => {
     {
       id: 4,
       icon: <BsFillPersonLinesFill />,
-      href: "/Samuel_Fessehaye_Resume.pdf",
-      download: true,
+      href: "mailto:samuel.fessehaye477@gmail.com?subject=Resume%20Request&body=Hi%20Samuel%2C%20I'd%20like%20to%20request%20your%20resume.",
     },
     { id: 5, icon: <FaInstagram />, href: "https://www.instagram.com/sammy_wel_f/" },
     { id: 6, icon: <FaFacebook />, href: "https://www.facebook.com/profile.php?id=100008395952926" },
@@ -76,7 +75,7 @@ const NavBar = () => {
             navigate("/"); // Navigate to Home page
             scrollToSection("home"); // Scroll to the "home" section
           }}
-          className="text-3xl font-bold text-gradient cursor-pointer transition-transform duration-300 hover:scale-105"
+          className="text-3xl font-bold text-blue-500 cursor-pointer transition-transform duration-300 hover:scale-105"
         >
           SAMUEL FESSEHAYE
         </div>
@@ -88,7 +87,7 @@ const NavBar = () => {
               <li
                 key={id}
                 onClick={() => navigate(path)}
-                className="relative cursor-pointer transition-colors duration-300 hover:text-accent-400 after:content-[''] after:absolute after:left-0 after:-bottom-1 after:h-0.5 after:w-0 after:bg-accent-400 after:transition-all after:duration-300 hover:after:w-full"
+                className="relative cursor-pointer transition-colors duration-300 hover:text-blue-400 after:content-[''] after:absolute after:left-0 after:-bottom-1 after:h-0.5 after:w-0 after:bg-blue-400 after:transition-all after:duration-300 hover:after:w-full"
               >
                 {label}
               </li>
@@ -96,7 +95,7 @@ const NavBar = () => {
               <li
                 key={id}
                 onClick={() => handleNavigation(link)}
-                className="relative cursor-pointer transition-colors duration-300 hover:text-accent-400 after:content-[''] after:absolute after:left-0 after:-bottom-1 after:h-0.5 after:w-0 after:bg-accent-400 after:transition-all after:duration-300 hover:after:w-full"
+                className="relative cursor-pointer transition-colors duration-300 hover:text-blue-400 after:content-[''] after:absolute after:left-0 after:-bottom-1 after:h-0.5 after:w-0 after:bg-blue-400 after:transition-all after:duration-300 hover:after:w-full"
               >
                 {label}
               </li>
@@ -113,7 +112,7 @@ const NavBar = () => {
                 target="_blank"
                 rel="noreferrer"
                 download={download}
-                className="text-xl inline-block transition-all duration-300 hover:text-accent-400 hover:scale-125 hover:-translate-y-0.5"
+                className="text-xl inline-block transition-all duration-300 hover:text-blue-400 hover:scale-125 hover:-translate-y-0.5"
               >
                 {icon}
               </a>
@@ -149,7 +148,7 @@ const NavBar = () => {
                     navigate(path);
                     setNav(false);
                   }}
-                  className="cursor-pointer transition-all duration-300 hover:text-accent-400 hover:scale-105"
+                  className="cursor-pointer transition-all duration-300 hover:text-blue-400 hover:scale-105"
                 >
                   {label}
                 </li>
@@ -157,7 +156,7 @@ const NavBar = () => {
                 <li
                   key={id}
                   onClick={() => handleNavigation(link)}
-                  className="cursor-pointer transition-all duration-300 hover:text-accent-400 hover:scale-105"
+                  className="cursor-pointer transition-all duration-300 hover:text-blue-400 hover:scale-105"
                 >
                   {label}
                 </li>
@@ -172,7 +171,7 @@ const NavBar = () => {
                   target="_blank"
                   rel="noreferrer"
                   download={download}
-                  className="text-2xl transition-all duration-300 hover:text-accent-400 hover:scale-125"
+                  className="text-2xl transition-all duration-300 hover:text-blue-400 hover:scale-125"
                 >
                   {icon}
                 </a>
