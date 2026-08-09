@@ -17,9 +17,13 @@ const About = () => {
           className="text-lg mt-8 leading-relaxed"
           style={{ fontFamily: "Poppins, sans-serif" }}
         >
-        Passionate Software Engineer who loves building scalable, 
-        innovative solutions and staying up to date with the latest tech. 
-        Always eager to learn, grow, and create impactful software that solves real-world problems.
+        Software Engineer II at JPMorgan Chase, where I build fraud
+        prevention and payment safeguard systems in React, TypeScript,
+        Java, and Kafka that protect $1B+ in daily payment volume. AWS
+        Certified Developer with a B.S. in Computer Science (Minor in
+        Mathematics) from Purdue University. Outside of work, I build
+        tools like the dictionary and blog on this site to help preserve
+        Ge'ez, Tigrinya, and Amharic language and culture.
         </p>
       </div>
     </div>
