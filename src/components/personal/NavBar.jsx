@@ -58,7 +58,7 @@ const NavBar = () => {
     {
       id: 4,
       icon: <BsFillPersonLinesFill />,
-      href: "/FESSEHAYE%2C%20SAMUEL_RESUME_Updated.pdf",
+      href: "/Samuel_Fessehaye_Resume.pdf",
       download: true,
     },
     { id: 5, icon: <FaInstagram />, href: "https://www.instagram.com/sammy_wel_f/" },

@@ -10,12 +10,12 @@ const Home = () => {
   return (
     <div className="pt-32 bg-dark-blue">
       <Helmet>
-        <title>Samuel Fessehaye | Full Stack Developer</title>
+        <title>Samuel Fessehaye | Software Engineer</title>
         <meta
           name="description"
-          content="Samuel Fessehaye's personal portfolio: Full Stack Developer with a B.S. in Computer Science, focused on Software Engineering and AI/ML."
+          content="Samuel Fessehaye's personal portfolio: Software Engineer II at JPMorgan Chase with a B.S. in Computer Science from Purdue University."
         />
-        <link rel="canonical" href="https://yourwebsite.com/" />
+        <link rel="canonical" href="https://samuelwfessehaye.com/" />
       </Helmet>
       {/* Hero Section */}
       <div
@@ -29,28 +29,31 @@ const Home = () => {
               className="text-6xl font-bold text-blue-500"
               style={{ fontFamily: "Great Vibes, cursive" }}
             >
-              I'm a Full Stack Developer
+              I'm a Software Engineer
             </h1>
             <p className="text-gray-300 text-lg leading-relaxed">
-              I earned my B.S. degree in Computer Science and a Minor in
-              Mathematics from IUPUI. Currently, I’m focused on building a
-              career in Software Engineering and AI/ML, leveraging my skills to
-              create impactful solutions.
+              Software Engineer II at JPMorgan Chase, building fraud
+              prevention and payment safeguard systems. AWS Certified
+              Developer with a B.S. in Computer Science (Minor in
+              Mathematics) from Purdue University Indianapolis.
             </p>
-            {/* <a
-              href="/FESSEHAYE, SAMUEL_RESUME_Updated.pdf"
-              download
-              className="mt-4 bg-blue-500 hover:bg-blue-700 text-white px-8 py-3 rounded-lg shadow-lg font-medium transition-all duration-300 transform hover:scale-105"
-            >
-              Download Resume
-            </a> */}
-            <a
-              href="https://www.linkedin.com/in/samuel-fessehaye/"
-              download
-              className="mt-4 bg-blue-500 hover:bg-blue-700 text-white px-8 py-3 rounded-lg shadow-lg font-medium transition-all duration-300 transform hover:scale-105"
-            >
-              LinkedIn             
-            </a>
+            <div className="flex flex-wrap gap-4">
+              <a
+                href="/Samuel_Fessehaye_Resume.pdf"
+                download
+                className="mt-4 bg-blue-500 hover:bg-blue-700 text-white px-8 py-3 rounded-lg shadow-lg font-medium transition-all duration-300 transform hover:scale-105"
+              >
+                Download Resume
+              </a>
+              <a
+                href="https://www.linkedin.com/in/samuel-fessehaye/"
+                target="_blank"
+                rel="noreferrer"
+                className="mt-4 border-2 border-blue-500 text-blue-400 hover:bg-blue-500 hover:text-white px-8 py-3 rounded-lg font-medium transition-all duration-300 transform hover:scale-105"
+              >
+                LinkedIn
+              </a>
+            </div>
           </div>
 
           {/* Profile Image */}
