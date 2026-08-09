@@ -3,6 +3,7 @@ import { Helmet } from "react-helmet";
 import profile from "../assets/profile1.png";
 import About from "./personal/About";
 import Experience from "./personal/Experience";
+import Projects from "./personal/Projects";
 import Contact from "./personal/Contact";
 
 const Home = () => {
@@ -66,6 +67,7 @@ const Home = () => {
       {/* Other Sections */}
       <About />
       <Experience />
+      <Projects />
       <Contact />
     </div>
   );
