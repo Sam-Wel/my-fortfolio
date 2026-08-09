@@ -66,9 +66,9 @@ const NavBar = () => {
   ];
 
   return (
-    <div className="fixed w-full z-50 bg-[#0D112B]/90 backdrop-blur-md shadow-lg transition-all duration-300">
+    <div className="fixed w-full z-50">
       {/* Desktop Navbar */}
-      <div className="flex justify-between items-center h-20 px-4 text-white">
+      <div className="flex justify-between items-center h-20 px-4 text-white bg-[#0D112B]/90 backdrop-blur-md shadow-lg transition-all duration-300">
         {/* Logo */}
         <div
           onClick={() => {
