@@ -42,8 +42,6 @@ const NavBar = () => {
     { id: 4, label: "Projects", link: "projects" },
     { id: 5, label: "Contact", link: "contact" },
     { id: 6, label: "Hobby", path: "/hobby" },
-    { id: 7, label: "Dictionary", path: "/dictionary" },
-    // { id: 9, label: "ቅኔ", path: "/blog" },
   ];
 
   const socials = [

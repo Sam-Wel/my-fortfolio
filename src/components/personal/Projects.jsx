@@ -4,16 +4,6 @@ import Reveal from "./Reveal";
 
 const projects = [
   {
-    id: 1,
-    title: "Ge'ez / Tigrinya / Amharic Dictionary",
-    description:
-      "Multilingual dictionary for Ge'ez, Tigrinya, and Amharic, with fuzzy search, contextual examples, and an admin CRUD workflow backed by Supabase.",
-    stack: ["React", "Supabase", "Fuse.js"],
-    demoHref: "/dictionary",
-    demoInternal: true,
-    codeHref: "https://github.com/Sam-Wel/my-fortfolio",
-  },
-  {
     id: 2,
     title: "ቤተ ቅኔ (Bete Qinie)",
     description:
@@ -49,7 +39,7 @@ const Projects = () => {
           Projects
         </h2>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 mt-10 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 mt-10 gap-8">
           {projects.map(
             ({ id, title, description, stack, demoHref, demoInternal, codeHref }) => (
               <div

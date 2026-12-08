@@ -4,41 +4,34 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Commands
 
-- `npm start` — run dev server on port 3000
-- `npm run build` — production build to `/build` (Create React App defaults: code splitting, minification)
-- `npm test` — launch CRA test runner (interactive watch mode)
-- No project-specific ESLint config beyond `react-app` / `react-app/jest` (see package.json)
-- No TypeScript — pure JavaScript with `.jsx` (UI components) and `.js` (logic-heavy components, e.g. `Dictionary.js`) extensions
+- `npm run dev` (or `npm start`): Vite dev server on port 3000
+- `npm run build`: production build to `build/`
+- `npm run preview`: serve the built site locally
+- No tests and no TypeScript: plain JavaScript with `.jsx` components.
 
-## Architecture
+## What this is
 
-This is a personal portfolio site built with **React 18 + React Router v6 + Tailwind CSS v3 + Supabase**, bootstrapped with Create React App. It has three feature domains living side by side:
+Samuel's public portfolio at samuelwfessehaye.com: **React 18 + React Router v6 + Tailwind CSS v3, built with Vite**. It is a static site with **no database and no login**, on purpose:
 
-1. **Personal portfolio** — `src/components/personal/` (Home, About, Experience, Contact, Hobby) with `react-scroll` smooth scrolling
-2. **Dictionary app** — `src/components/dictionary/` — multilingual word search (Ge'ez, Tigrinya, Amharic, English) with admin CRUD
-3. **Blog / ቅኔ (BeteQnie)** — `src/components/BeteQnie/` — blog post management
+- Bete-Qinie's Supabase project is only for the Bete-Qinie app. The dictionary, ቅኔ blog and admin pages that used it were removed from this site (Dec 2026). Don't add a Supabase client or connection back.
+- A blog for this site is planned for later; `/blog` is left free for it.
+- Samuel's private area (jobs, study, notes, reminders) is a separate app (the hub, grown from `~/Projects/interview-prep`). This site only links to it.
+- The resume is not published here. Visitors use the "Request Resume" mailto link, so don't put a resume file in `public/`.
 
-All routes are defined in `src/App.js`. Admin/CRUD workflows are reached through `src/components/AdminDashboard.jsx`, which links out to feature-specific add/update/edit routes (e.g. `/add-word` → `AddWord.jsx`, `/add-blog` → `AddBlogPost.jsx`).
+## Layout
 
-### Supabase data layer
-- Single client instantiated in `src/util/supabaseClient.js`. **The Supabase URL and anon key are hardcoded there** (not read from `.env.local` despite one existing) — treat this as a known issue, not something to silently "fix" as a drive-by change.
-- Components call `.from().select()/.insert()/.upsert()` and `.rpc()` directly — there is no data-access/service layer to route through.
-- RPC functions back complex queries, e.g. `get_translations()` used in `src/components/dictionary/Dictionary.js`.
-- Key tables: `words` (word_id, word, language_code), `languages` (language_code, language_name), `translationmappings` (word_id → related_word_id cross-references), `sewasew` (contextual examples for Ge'ez words).
-- Error handling is inline try/catch with `console.error`; user feedback is via local component state (error/success/loading), not a shared notification system.
+- `src/App.jsx`: routes. `/` = `src/components/Home.jsx` (the long one-page portfolio), `/hobby` = `Hobby.jsx`; any other path redirects to `/`.
+- `src/components/personal/`: page sections (About, Experience, Projects, Contact, Hobby), `NavBar.jsx`, and `Reveal.jsx` (scroll-in animation).
+- `NavBar.jsx` mixes `react-scroll` anchor links (`link: "about"`) with router paths (`path: "/hobby"`) in one `links` array; anchor links go back to `/` first when you're on another page.
+- `src/assets/`: images and tech logos.
 
-### Navigation
-- `src/components/personal/NavBar.jsx` mixes React Router paths (e.g. `/dictionary`) and `react-scroll` anchor links (e.g. `home`) in the same `links` array, and detects the current pathname to decide whether to route or scroll.
-- When adding a dictionary feature: create the component under `src/components/dictionary/`, add its route in `src/App.js`, and add a nav link in `NavBar.jsx`.
+## Styling
 
-### Styling
-- Tailwind only, no component library. Custom color `bg-dark-blue` (#0D112B) defined in `src/index.css`.
-- Fonts: Poppins (body), Great Vibes (display titles), Raleway.
+- Tailwind only, no component library. Custom color `bg-dark-blue` (#0D112B) in `src/index.css`.
+- Fonts: Poppins (body), Great Vibes (display titles), Raleway (headings).
 - Mobile-first; `md:` is the standard breakpoint prefix.
+- Functional components with local state only.
 
-### State management
-Local component state only (`useState`/`useEffect`) — no Redux, no Context API usage anywhere in the app.
+## Deploy
 
-## Notes
-- `BlogList` route is intentionally commented out in `src/App.js` — check git history/current intent before re-enabling rather than assuming it's dead code to delete.
-- Components are functional-only; no class components anywhere in the codebase.
+Pushing to `main` runs `.github/workflows/deploy.yml`: it builds, then syncs `build/` to S3 with `--delete` (files removed from `public/` disappear from the live site), and CloudFront serves the bucket. The build needs no secrets or env vars.

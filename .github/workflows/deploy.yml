@@ -23,9 +23,6 @@ jobs:
 
       - name: Build React app
         run: npm run build
-        env:
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
 
       - name: Deploy to S3
         uses: jakejarvis/s3-sync-action@master

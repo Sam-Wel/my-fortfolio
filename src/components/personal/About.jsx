@@ -22,8 +22,8 @@ const About = () => {
         prevention and payment safeguard systems in React, TypeScript,
         Java, and Kafka. AWS Certified Developer with a B.S. in Computer
         Science (Minor in Mathematics) from Purdue University. Outside of
-        work, I build tools like the dictionary and blog on this site to
-        help preserve Ge'ez, Tigrinya, and Amharic language and culture.
+        work, I build apps like Bete-Qinie to help preserve Ge'ez,
+        Tigrinya, and Amharic language and culture.
         </p>
       </Reveal>
     </div>

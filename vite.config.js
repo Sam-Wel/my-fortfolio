@@ -11,9 +11,4 @@ export default defineConfig({
     // config that expects "build/" don't need to change.
     outDir: "build",
   },
-  test: {
-    environment: "jsdom",
-    setupFiles: "./src/setupTests.js",
-    globals: true,
-  },
 });
