@@ -6,7 +6,6 @@ import Hobby from "./components/personal/Hobby";
 import AddWordPage from "./components/dictionary/AddWord";
 import UpdateWordPage from "./components/dictionary/UpdateWord";
 import Dictionary from "./components/dictionary/Dictionary";
-import DictionaryGame from "./components/dictionary/DictionaryGame";
 import AddBlogPost from "./components/BeteQnie/AddBlogPost";
 // import BlogList from "./components/BeteQnie/BlogList";
 import BlogListEdit from "./components/BeteQnie/BlogListEdit";
@@ -29,7 +28,6 @@ function App() {
               <Route path="/" element={<Home />} />
               <Route path="/hobby" element={<Hobby />} />
               <Route path="/dictionary" element={<Dictionary />} />
-              <Route path="/game" element={<DictionaryGame />} />
               {/* <Route path="/blog" element={<BlogList />} /> */}
               <Route path="/blog/:id" element={<BlogPostDetail />} />
               <Route path="/login" element={<Login />} />

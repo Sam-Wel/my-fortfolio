@@ -43,7 +43,6 @@ const NavBar = () => {
     { id: 5, label: "Contact", link: "contact" },
     { id: 6, label: "Hobby", path: "/hobby" },
     { id: 7, label: "Dictionary", path: "/dictionary" },
-    { id: 8, label: "Game", path: "/game" },
     // { id: 9, label: "ቅኔ", path: "/blog" },
   ];
 

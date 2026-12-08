@@ -7,7 +7,7 @@ const projects = [
     id: 1,
     title: "Ge'ez / Tigrinya / Amharic Dictionary",
     description:
-      "Multilingual dictionary and word game for Ge'ez, Tigrinya, and Amharic, with fuzzy search, contextual examples, and an admin CRUD workflow backed by Supabase.",
+      "Multilingual dictionary for Ge'ez, Tigrinya, and Amharic, with fuzzy search, contextual examples, and an admin CRUD workflow backed by Supabase.",
     stack: ["React", "Supabase", "Fuse.js"],
     demoHref: "/dictionary",
     demoInternal: true,

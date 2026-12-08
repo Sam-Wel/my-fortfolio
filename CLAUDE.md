@@ -15,7 +15,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 This is a personal portfolio site built with **React 18 + React Router v6 + Tailwind CSS v3 + Supabase**, bootstrapped with Create React App. It has three feature domains living side by side:
 
 1. **Personal portfolio** — `src/components/personal/` (Home, About, Experience, Contact, Hobby) with `react-scroll` smooth scrolling
-2. **Dictionary app** — `src/components/dictionary/` — multilingual word search (Ge'ez, Tigrinya, Amharic, English) with a game mode and admin CRUD
+2. **Dictionary app** — `src/components/dictionary/` — multilingual word search (Ge'ez, Tigrinya, Amharic, English) with admin CRUD
 3. **Blog / ቅኔ (BeteQnie)** — `src/components/BeteQnie/` — blog post management
 
 All routes are defined in `src/App.js`. Admin/CRUD workflows are reached through `src/components/AdminDashboard.jsx`, which links out to feature-specific add/update/edit routes (e.g. `/add-word` → `AddWord.jsx`, `/add-blog` → `AddBlogPost.jsx`).
