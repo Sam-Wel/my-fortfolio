@@ -24,13 +24,17 @@ jobs:
       - name: Build React app
         run: npm run build
 
+      # CloudFront keeps files without Cache-Control for 24 hours. If index.html is
+      # cached that long while the scripts it points to are deleted, visitors get a
+      # blank page. So: index.html and other root files say "no-cache" (always check
+      # for a new copy), and hashed files in assets/ are cached for a year and never
+      # deleted, so a page cached before a deploy still finds its scripts.
       - name: Deploy to S3
-        uses: jakejarvis/s3-sync-action@master
-        with:
-          args: --delete
         env:
-          AWS_S3_BUCKET: ${{ secrets.AWS_S3_BUCKET }}
           AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          AWS_REGION: ${{ secrets.AWS_REGION }}
-          SOURCE_DIR: ./build
+          AWS_DEFAULT_REGION: ${{ secrets.AWS_REGION }}
+          BUCKET: ${{ secrets.AWS_S3_BUCKET }}
+        run: |
+          aws s3 sync build/assets "s3://$BUCKET/assets" --cache-control "public,max-age=31536000,immutable"
+          aws s3 sync build "s3://$BUCKET" --exclude "assets/*" --delete --cache-control "no-cache"

@@ -34,4 +34,9 @@ Samuel's public portfolio at samuelwfessehaye.com: **React 18 + React Router v6 
 
 ## Deploy
 
-Pushing to `main` runs `.github/workflows/deploy.yml`: it builds, then syncs `build/` to S3 with `--delete` (files removed from `public/` disappear from the live site), and CloudFront serves the bucket. The build needs no secrets or env vars.
+Pushing to `main` runs `.github/workflows/deploy.yml`: it builds, then syncs `build/` to S3, and CloudFront serves the bucket. The build needs no secrets or env vars.
+
+- `build/assets/` (hashed JS, CSS and images) is uploaded with a one-year `immutable` Cache-Control and is never deleted, so a page cached before a deploy still finds its scripts.
+- Everything else (`index.html` and the files from `public/`) is uploaded with `no-cache` and synced with `--delete`, so files removed from `public/` disappear from the live site.
+- Keep both rules. CloudFront keeps files without Cache-Control for 24 hours. In Dec 2026 it served a cached `index.html` whose scripts a deploy had deleted, and the site showed a blank white page.
+- To check the live site, render it in a real browser (or headless Chrome). A plain `curl` can get a different cached copy than browsers do.
