@@ -74,6 +74,16 @@ const Home = () => {
       <Experience />
       <Projects />
       <Contact />
+
+      {/* Samuel's private hub (a separate app); this site has no login of its own. */}
+      <footer className="py-10 text-center text-sm text-gray-400">
+        <a
+          href="https://hub.samuelwfessehaye.com"
+          className="hover:text-blue-400 transition-colors duration-300"
+        >
+          Sign in
+        </a>
+      </footer>
     </div>
   );
 };
